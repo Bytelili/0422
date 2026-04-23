@@ -1,0 +1,64 @@
+project_root: "."
+
+data:
+  videomme_root: "/ABS/PATH/TO/Video-MME"
+  annotation_file: "/ABS/PATH/TO/Video-MME/annotations/your_annotation.json"
+  video_dir: "/ABS/PATH/TO/Video-MME/videos"
+
+cache:
+  # 候选帧缓存根目录
+  candidate_frames_dir: "./data/cache/frames"
+  candidate_meta_dir: "./data/cache/frame_meta"
+  score_dir: "./data/cache/scores"
+  selected_dir: "./data/cache/selected"
+
+model:
+  qwen25vl_model_path: "/ABS/PATH/TO/Qwen2.5-VL-Instruct"
+
+runtime:
+  debug_num_samples: 5
+
+extract:
+  candidate_fps: 1.0
+  jpeg_quality: 95
+  overwrite: false
+  num_workers: 4
+  save_as_rgb_jpg: true
+
+scorer:
+  type: "clip"
+  clip_model_name: "openai/clip-vit-base-patch32"
+  device: "cuda"
+  batch_size: 16
+  overwrite: false
+
+selector:
+  type: "adaptive_aks"   # 可选: uniform / topk / bin / adaptive_aks
+  num_select: 64
+  overwrite: false
+
+  # bin selector 用
+  bin_max_depth: 6
+
+  # adaptive_aks 用
+  aks_max_depth: 6
+  aks_score_threshold: 0.08
+
+inference:
+  device: "cuda"
+  torch_dtype: "auto"         # 可选: auto / float16 / bfloat16 / float32
+  device_map: "auto"
+  attn_implementation: null   # 可选: null / "flash_attention_2"
+  max_new_tokens: 32
+  do_sample: false
+  temperature: 0.0
+  top_p: 1.0
+  overwrite: false
+
+  # 可选：给 AutoProcessor 传的像素约束，先留空
+  min_pixels: null
+  max_pixels: null
+
+output:
+  pred_dir: "./outputs/preds"
+  merged_result_file: "./outputs/preds/videomme_predictions.json"
